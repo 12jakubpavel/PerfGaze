@@ -1,0 +1,90 @@
+[build-system]
+requires = ["hatchling>=1.21", "hatch-vcs>=0.4"]
+build-backend = "hatchling.build"
+
+[project]
+name = "perfgaze"
+dynamic = ["version"]
+description = "A modern, premium open-source dashboard for k6 performance test results."
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "perfgaze contributors" }]
+keywords = ["k6", "performance", "load-testing", "dashboard", "report"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Testing",
+    "Topic :: System :: Benchmark",
+]
+
+dependencies = [
+    "typer>=0.12",
+    "rich>=13.7",
+    "ijson>=3.2",
+    "orjson>=3.10",
+    "polars>=1.0",
+    "pydantic>=2.5",
+    "httpx>=0.27",
+    "jinja2>=3.1",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "types-PyYAML",
+]
+
+[project.scripts]
+perfgaze = "perfgaze.cli.main:app"
+
+[project.urls]
+Homepage = "https://github.com/perfgaze/perfgaze"
+Documentation = "https://github.com/perfgaze/perfgaze#readme"
+Issues = "https://github.com/perfgaze/perfgaze/issues"
+Changelog = "https://github.com/perfgaze/perfgaze/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+source = "vcs"
+raw-options = { root = ".." }
+
+[tool.hatch.build.hooks.vcs]
+version-file = "perfgaze/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["perfgaze"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"perfgaze/_assets" = "perfgaze/_assets"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "perfgaze",
+    "tests",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

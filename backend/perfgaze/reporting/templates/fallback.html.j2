@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>perfgaze report</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --bg-card: #ffffff;
+      --border: #e4e4e7;
+      --text: #18181b;
+      --text-2: #71717a;
+      --accent: #8b5cf6;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0a0a0c;
+        --bg-card: #18181b;
+        --border: #2a2a2e;
+        --text: #fafafa;
+        --text-2: #a1a1aa;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+    h1 { font-weight: 600; margin: 0 0 4px; }
+    .muted { color: var(--text-2); }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .stat .v { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .stat .l { color: var(--text-2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-2); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+    .ok { background: rgba(34,197,94,0.15); color: var(--ok); }
+    .err { background: rgba(239,68,68,0.15); color: var(--err); }
+    .warn { background: rgba(245,158,11,0.15); color: var(--warn); }
+    .banner { background: linear-gradient(180deg, rgba(139,92,246,0.08), transparent); padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="container" id="root">
+    <h1>perfgaze</h1>
+    <div class="muted">Fallback report — the React frontend bundle is not built yet. See "Build the report UI" in README.md.</div>
+    <div class="banner" id="banner"></div>
+    <div class="card grid" id="stats"></div>
+    <div class="card">
+      <h3 style="margin-top:0">Sections</h3>
+      <table id="sections"><thead><tr><th>Section</th><th>Count</th><th>p50</th><th>p95</th><th>p99</th><th>Error rate</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Top endpoints (by p95)</h3>
+      <table id="endpoints"><thead><tr><th>Endpoint</th><th>Count</th><th>p50</th><th>p95</th><th>p99</th><th>Errors</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card" id="custom-metrics-card" style="display:none">
+      <h3 style="margin-top:0">Custom metrics</h3>
+      <table id="custom-metrics"><thead><tr><th>Name</th><th>Value / Avg</th><th>p50</th><th>p95</th><th>p99</th><th>Min</th><th>Max</th><th>Count</th><th>Unit</th><th>Description</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+  <script id="perfgaze-data" type="application/json"></script>
+  <script>
+    (function () {
+      var raw = document.getElementById("perfgaze-data").textContent || "{}";
+      var data = JSON.parse(raw);
+      var s = data.summary || {};
+      var o = (s.overall) || {};
+      var m = (s.metadata) || {};
+      function fmtMs(v) { return v >= 1000 ? (v / 1000).toFixed(2) + "s" : Math.round(v) + "ms"; }
+      function pct(v) { return (v * 100).toFixed(2) + "%"; }
+      var thrPassed = (s.thresholds || []).every(function (t) { return t.passed; });
+      document.getElementById("banner").innerHTML = (s.thresholds && s.thresholds.length)
+        ? '<span class="badge ' + (thrPassed ? "ok" : "err") + '">' + (thrPassed ? "Thresholds passed" : "Thresholds failed") + '</span> &nbsp; <span class="muted">' + (s.thresholds.length) + ' threshold(s)</span>'
+        : '<span class="muted">No thresholds defined</span>';
+      var stats = [
+        ["Total requests", (m.total_requests || 0).toLocaleString()],
+        ["Error rate", pct(m.error_rate || 0)],
+        ["Throughput", (o.throughput_rps || 0).toFixed(1) + " req/s"],
+        ["Duration", Math.round(m.duration_s || 0) + "s"],
+        ["Max VUs", (o.max_vus || 0)],
+      ];
+      document.getElementById("stats").innerHTML = stats.map(function (kv) {
+        return '<div class="stat"><div class="l">' + kv[0] + '</div><div class="v">' + kv[1] + '</div></div>';
+      }).join("");
+      var sb = document.querySelector("#sections tbody");
+      Object.keys(o.sections || {}).forEach(function (k) {
+        var sec = o.sections[k];
+        if (!sec.request_count) return;
+        sb.innerHTML += '<tr><td>' + k + '</td><td>' + sec.request_count + '</td><td>' + fmtMs(sec.duration.p50) + '</td><td>' + fmtMs(sec.duration.p95) + '</td><td>' + fmtMs(sec.duration.p99) + '</td><td>' + pct(sec.error_rate) + '</td></tr>';
+      });
+      var eb = document.querySelector("#endpoints tbody");
+      (o.endpoints || []).slice(0, 20).forEach(function (e) {
+        eb.innerHTML += '<tr><td>' + e.method + ' ' + e.url + '</td><td>' + e.count + '</td><td>' + fmtMs(e.p50_ms) + '</td><td>' + fmtMs(e.p95_ms) + '</td><td>' + fmtMs(e.p99_ms) + '</td><td>' + pct(e.error_rate) + '</td></tr>';
+      });
+      var cm = (o.custom_metrics || []);
+      if (cm.length) {
+        document.getElementById("custom-metrics-card").style.display = "";
+        var cmb = document.querySelector("#custom-metrics tbody");
+        cm.forEach(function (c) {
+          var st = c.stats;
+          var dash = '—';
+          cmb.innerHTML += '<tr>'
+            + '<td>' + c.name + '</td>'
+            + '<td>' + (c.value != null ? c.value : dash) + '</td>'
+            + '<td>' + (st ? st.p50 : dash) + '</td>'
+            + '<td>' + (st ? st.p95 : dash) + '</td>'
+            + '<td>' + (st ? st.p99 : dash) + '</td>'
+            + '<td>' + (st ? st.min : dash) + '</td>'
+            + '<td>' + (st ? st.max : dash) + '</td>'
+            + '<td>' + (st ? st.count : dash) + '</td>'
+            + '<td>' + (c.unit || dash) + '</td>'
+            + '<td class="muted">' + (c.description || '') + '</td>'
+            + '</tr>';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

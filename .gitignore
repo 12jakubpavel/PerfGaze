@@ -1,0 +1,50 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.pypirc
+
+# perfgaze run data and reports (may contain URLs, tokens and script source).
+# Do not add "perfgaze/" here: it would also ignore the backend/perfgaze sources.
+outputs_*/
+**/perfgaze/index.json
+.perfgaze-results/
+report.html
+summary.md
+output.json
+*.ndjson
+*.ndjson.gz
+*.snapshot
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+backend/perfgaze/_version.py
+
+# Node / frontend
+node_modules/
+*.tsbuildinfo
+
+# Editors, OS, logs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log

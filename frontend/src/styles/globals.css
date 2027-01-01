@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+/* perfgaze design tokens */
+@theme {
+    --color-bg: #fafafa;
+    --color-bg-elevated: #ffffff;
+    --color-bg-card: #f4f4f5;
+    --color-border: #e4e4e7;
+    --color-text: #18181b;
+    --color-text-2: #71717a;
+    --color-text-3: #a1a1aa;
+    --color-accent: #8b5cf6;
+    --color-accent-soft: #ede9fe;
+    --color-ok: #22c55e;
+    --color-warn: #f59e0b;
+    --color-err: #ef4444;
+    --color-info: #3b82f6;
+
+    --font-sans: "Inter Variable", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+    --radius: 0.625rem;
+}
+
+.dark {
+    --color-bg: #0a0a0c;
+    --color-bg-elevated: #18181b;
+    --color-bg-card: #1f1f23;
+    --color-border: #2a2a2e;
+    --color-text: #fafafa;
+    --color-text-2: #a1a1aa;
+    --color-text-3: #71717a;
+    --color-accent-soft: rgba(139, 92, 246, 0.15);
+}
+
+* {
+    border-color: var(--color-border);
+}
+
+html,
+body,
+#root {
+    height: 100%;
+}
+
+body {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01", "ss03";
+}
+
+.font-mono,
+.tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.card {
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+}
+
+.muted {
+    color: var(--color-text-2);
+}
+
+.kbd {
+    font-family: var(--font-mono);
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-bottom-width: 2px;
+    border-radius: 0.375rem;
+    padding: 1px 6px;
+    font-size: 11px;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-text-3);
+}
+
+/* Subtle scroll-aware blur for sticky top nav */
+.glass-top {
+    background: color-mix(in oklab, var(--color-bg) 70%, transparent);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* Status pills */
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.pill-ok {
+    background: color-mix(in oklab, var(--color-ok) 18%, transparent);
+    color: var(--color-ok);
+}
+
+.pill-err {
+    background: color-mix(in oklab, var(--color-err) 18%, transparent);
+    color: var(--color-err);
+}
+
+.pill-warn {
+    background: color-mix(in oklab, var(--color-warn) 18%, transparent);
+    color: var(--color-warn);
+}
+
+.pill-info {
+    background: color-mix(in oklab, var(--color-info) 18%, transparent);
+    color: var(--color-info);
+}
+
+.pill-neutral {
+    background: var(--color-bg-card);
+    color: var(--color-text-2);
+}
+
+/* Custom utility for charts container */
+.chart-card {
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.25rem 0.75rem;
+}

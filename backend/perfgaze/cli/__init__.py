@@ -1,0 +1,1 @@
+"""perfgaze CLI."""
